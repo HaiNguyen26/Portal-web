@@ -16,6 +16,7 @@ type PortalApp = {
   iconColor: string
   comingSoonDate?: string
   isNew?: boolean
+  notice?: string
 }
 
 const iconUsers = (className: string) => (
@@ -217,6 +218,8 @@ const portalGroups: { id: string; title: string; apps: PortalApp[] }[] = [
         icon: iconWallet,
         iconBg: 'bg-emerald-100',
         iconColor: 'text-emerald-600',
+        notice:
+          'Module đang được phát triển. 4/1/2027 sẽ đưa vào sử dụng.',
       },
       {
         id: 'warehouse-rmg-xp',
@@ -414,11 +417,21 @@ function App() {
   const searchRef = useRef<HTMLInputElement | null>(null)
   const [navigatingId, setNavigatingId] = useState<string | null>(null)
   const [activeGroupId, setActiveGroupId] = useState('all')
+  const [notice, setNotice] = useState<string | null>(null)
 
   useEffect(() => {
     const tick = setInterval(() => setNow(new Date()), 1000)
     return () => clearInterval(tick)
   }, [])
+
+  useEffect(() => {
+    if (!notice) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setNotice(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [notice])
 
   useEffect(() => {
     const handlePageShow = (event: PageTransitionEvent) => {
@@ -481,11 +494,16 @@ function App() {
   }, [apps, query])
 
   const onlineApps = useMemo(
-    () => filteredApps.filter((app) => app.status === 'active'),
+    () =>
+      filteredApps.filter((app) => app.status === 'active' && !app.notice),
     [filteredApps],
   )
 
   const handleAppClick = (app: PortalApp) => {
+    if (app.notice) {
+      setNotice(app.notice)
+      return
+    }
     if (app.status === 'disabled') return
     setNavigatingId(app.id)
     setTimeout(() => {
@@ -684,16 +702,16 @@ function App() {
                         >
                           <button
                             type="button"
-                            disabled={app.status === 'disabled'}
+                            disabled={app.status === 'disabled' && !app.notice}
                             className={`app-card group relative flex h-[176px] w-full flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-card p-5 text-center shadow-sm transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-                              app.status === 'disabled'
+                              app.status === 'disabled' && !app.notice
                                 ? 'cursor-not-allowed border-dashed opacity-50'
                                 : 'cursor-pointer app-float hover:-translate-y-2 hover:border-primary hover:shadow-card hover:shadow-blue-200/60 active:scale-[0.95]'
                             } ${navigatingId === app.id ? 'scale-[0.96] opacity-80' : ''}`}
                             title={app.description}
                             onClick={() => handleAppClick(app)}
                           >
-                          {app.status === 'active' && (
+                          {app.status === 'active' && !app.notice && (
                             <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-600">
                               <span className="relative flex h-2 w-2">
                                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
@@ -718,7 +736,12 @@ function App() {
                           <span className="text-sm text-muted">
                             {app.description}
                           </span>
-                          {app.status === 'disabled' && (
+                          {app.notice && (
+                            <span className="mt-2 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+                              Đang phát triển
+                            </span>
+                          )}
+                          {app.status === 'disabled' && !app.notice && (
                             <span className="mt-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
                               {app.comingSoonDate ? `Coming soon ${app.comingSoonDate}` : 'Coming soon'}
                             </span>
@@ -750,9 +773,13 @@ function App() {
                 }
                 const isShowingOnlineOnly = activeGroupId === 'online'
                 const groupApps = isShowingOnlineOnly
-                  ? group.apps.filter((app) => app.status === 'active')
+                  ? group.apps.filter(
+                      (app) => app.status === 'active' && !app.notice,
+                    )
                   : activeGroupId === 'all'
-                    ? group.apps.filter((app) => app.status !== 'active')
+                    ? group.apps.filter(
+                        (app) => app.status !== 'active' || Boolean(app.notice),
+                      )
                     : group.apps
                 const visibleApps = groupApps.filter((app) =>
                   filteredApps.some((filtered) => filtered.id === app.id),
@@ -781,16 +808,16 @@ function App() {
                         >
                           <button
                             type="button"
-                            disabled={app.status === 'disabled'}
+                            disabled={app.status === 'disabled' && !app.notice}
                             className={`app-card group relative flex h-[176px] w-full flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-card p-5 text-center shadow-sm transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-                              app.status === 'disabled'
+                              app.status === 'disabled' && !app.notice
                                 ? 'cursor-not-allowed border-dashed opacity-50'
                                 : 'cursor-pointer app-float hover:-translate-y-2 hover:border-primary hover:shadow-card hover:shadow-blue-200/60 active:scale-[0.95]'
                             } ${navigatingId === app.id ? 'scale-[0.96] opacity-80' : ''}`}
                             title={app.description}
                             onClick={() => handleAppClick(app)}
                           >
-                          {app.status === 'active' && (
+                          {app.status === 'active' && !app.notice && (
                             <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-600">
                               <span className="relative flex h-2 w-2">
                                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
@@ -815,7 +842,12 @@ function App() {
                           <span className="text-sm text-muted">
                             {app.description}
                           </span>
-                          {app.status === 'disabled' && (
+                          {app.notice && (
+                            <span className="mt-2 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+                              Đang phát triển
+                            </span>
+                          )}
+                          {app.status === 'disabled' && !app.notice && (
                             <span className="mt-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
                               {app.comingSoonDate ? `Coming soon ${app.comingSoonDate}` : 'Coming soon'}
                             </span>
@@ -842,6 +874,37 @@ function App() {
           )}
         </section>
       </main>
+
+      {notice && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 px-4"
+          role="presentation"
+          onClick={() => setNotice(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="module-notice-title"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2
+              id="module-notice-title"
+              className="text-lg font-semibold text-slate-900"
+            >
+              Quản Lý Tài Sản
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-slate-600">{notice}</p>
+            <button
+              type="button"
+              className="mt-5 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white"
+              onClick={() => setNotice(null)}
+            >
+              Đóng
+            </button>
+          </div>
+        </div>
+      )}
 
       <footer className="mt-auto border-t border-slate-200/80 bg-white/70">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-6 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
