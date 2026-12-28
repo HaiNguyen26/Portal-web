@@ -9,9 +9,9 @@
 | Mục | Giá trị |
 |---|---|
 | **Repo** | `https://github.com/HaiNguyen26/Portal-web.git` |
-| **URL công khai** (ví dụ) | `http://<IP>/portal-web-rmg/` |
-| **Base path Vite** | `/portal-web-rmg/` (trong `vite.config.ts`) |
-| **Thư mục build trên server** | `/var/www/web_portal/portal-web-rmg/` |
+| **URL công khai** | `https://web-portal.rmgvietnam.com.vn/` |
+| **Base path Vite** | `/` (trong `vite.config.ts`) |
+| **Thư mục build trên server** | `/var/www/web_portal/web-portal/` |
 | **Thư mục source (ví dụ)** | `/root/Portal-web` |
 
 ---
@@ -56,7 +56,7 @@ Service Worker (nếu bật) nằm tại: `/portal-web-rmg/sw.js` — file phả
 git clone https://github.com/HaiNguyen26/Portal-web.git /root/Portal-web
 cd /root/Portal-web
 npm install
-sudo mkdir -p /var/www/web_portal/portal-web-rmg
+sudo mkdir -p /var/www/web_portal/web-portal
 ```
 
 ### Build / cập nhật
@@ -65,14 +65,14 @@ sudo mkdir -p /var/www/web_portal/portal-web-rmg
 cd /root/Portal-web
 git pull
 npm install
-VITE_OUT_DIR=/var/www/web_portal/portal-web-rmg npm run build
+VITE_OUT_DIR=/var/www/web_portal/web-portal npm run build
 ```
 
 ### Kiểm tra Nginx
 
 ```bash
 sudo nginx -t && sudo systemctl reload nginx
-curl -I http://27.71.16.15/portal-web-rmg/
+curl -I https://web-portal.rmgvietnam.com.vn/
 ```
 (Thay IP/host cho đúng môi trường.)
 

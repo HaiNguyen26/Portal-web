@@ -26,7 +26,7 @@ self.addEventListener('activate', (event) => {
 async function getCurrentVersion() {
   try {
     // Kiểm tra main.js với timestamp để tránh cache
-    const response = await fetch('/portal-web-rmg/src/main.tsx?t=' + Date.now(), {
+    const response = await fetch('/src/main.tsx?t=' + Date.now(), {
       cache: 'no-store',
     })
     if (response.ok) {
@@ -37,7 +37,7 @@ async function getCurrentVersion() {
   } catch (error) {
     // Fallback: kiểm tra index.html
     try {
-      const response = await fetch('/portal-web-rmg/index.html?t=' + Date.now(), {
+      const response = await fetch('/index.html?t=' + Date.now(), {
         cache: 'no-store',
       })
       if (response.ok) {

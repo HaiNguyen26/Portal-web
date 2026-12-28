@@ -7,7 +7,7 @@ import App from './App.tsx'
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/portal-web-rmg/sw.js', { updateViaCache: 'none' })
+      .register('/sw.js', { updateViaCache: 'none' })
       .then((registration) => {
         console.log('Service Worker registered:', registration.scope)
 
